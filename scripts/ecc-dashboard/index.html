@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ECC dashboard</title>
+<meta name="claude:search" content="A web dashboard for an installed ECC (Claude Code harness) setup. Browse and search its agents, skills, slash commands, coding rules and hooks, filter skills by category and read each item's details. A searchable catalog with tabs and a master-detail panel, like a desktop control panel turned into a web page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#fff,#221f1c);--ink:light-dark(#111,#efebe5);--mute:light-dark(#5d5952,#a39d94);--line:light-dark(#d3cfc8,#37322d);--acc:light-dark(#c8371e,#ff6a4d);--sel:light-dark(#f6e3de,#3a201a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
+header{padding:20px max(3vw,16px) 0}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.05;margin:0;font-weight:700}
+.meta{color:var(--mute);font-size:14px;margin:6px 0 16px}
+nav{display:flex;gap:4px;overflow-x:auto;border-bottom:2px solid var(--ink)}
+nav a{flex:none;padding:10px 16px 8px;color:var(--ink);text-decoration:none;min-height:44px;border-radius:6px 6px 0 0}
+nav a b{display:block;font-size:26px;line-height:1}
+nav a span{font-size:14px;color:var(--mute)}
+nav a[aria-current]{background:var(--ink);color:var(--bg)}
+nav a[aria-current] span{color:var(--bg);opacity:.75}
+nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,li:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;padding:14px max(3vw,16px);align-items:center}
+input,select{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+#q{flex:1 1 240px}
+.count{color:var(--mute);font-size:14px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:0 max(3vw,16px) 12px}
+.chips button{flex:none;font:inherit;font-size:14px;min-height:36px;padding:4px 12px;border:1px solid var(--line);border-radius:18px;background:var(--panel);color:var(--ink);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+main{flex:1;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:0;padding:0 max(3vw,16px) 16px;min-height:0}
+#list{list-style:none;margin:0;padding:0;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px 0 0 8px}
+#list li{padding:10px 14px;border-bottom:1px solid var(--line);cursor:pointer}
+#list li:hover{background:var(--sel)}
+#list li[aria-selected=true]{background:var(--sel);box-shadow:inset 4px 0 var(--acc)}
+#list .n{font-weight:700}
+#list .d{color:var(--mute);font-size:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#list .t{float:right;font-size:13px;color:var(--mute);margin-left:8px}
+#detail{overflow:auto;background:var(--panel);border:1px solid var(--line);border-left:0;border-radius:0 8px 8px 0;padding:20px 24px}
+#detail h2{font-size:28px;line-height:1.1;margin:0 0 10px;overflow-wrap:anywhere}
+#detail dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:14px 0;font-size:14px}
+#detail dt{color:var(--mute)}
+#detail dd{margin:0;overflow-wrap:anywhere}
+#detail pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.6 ui-monospace,Menlo,monospace;background:var(--bg);padding:14px;border-radius:6px;margin:0}
+.use{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.use code{font:15px ui-monospace,Menlo,monospace;background:var(--bg);padding:6px 10px;border-radius:6px}
+.use button{font:inherit;font-size:14px;min-height:36px;padding:4px 14px;border:1px solid var(--ink);border-radius:6px;background:none;color:var(--ink);cursor:pointer}
+.empty{color:var(--mute);padding:20px}
+footer{padding:0 max(3vw,16px) 16px;color:var(--mute);font-size:13px}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(240px,40vh) auto}#list{border-radius:8px 8px 0 0}#detail{border-left:1px solid var(--line);border-top:0;border-radius:0 0 8px 8px}html,body{height:auto}}
+</style>
+</head>
+<body>
+<header>
+  <h1>ECC dashboard</h1>
+  <p class="meta" id="meta">Loading installed agents, skills, commands, rules and hooks…</p>
+  <nav id="tabs" aria-label="Sections"></nav>
+</header>
+<div class="bar">
+  <input id="q" type="search" placeholder="Search name or description" aria-label="Search">
+  <span class="count" id="count"></span>
+</div>
+<div class="chips" id="chips"></div>
+<main>
+  <ul id="list" role="listbox" aria-label="Items"></ul>
+  <section id="detail" aria-live="polite"><p class="empty">Pick an item to see its details.</p></section>
+</main>
+<footer id="foot"></footer>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TABS = [
+  {id:'agents', label:'Agents', title:a=>a.name, sub:a=>a.description, tag:a=>a.model,
+   facts:a=>[['Model',a.model],['Tools',a.tools||'all']], use:a=>`Agent(subagent_type: "${a.name}")`},
+  {id:'skills', label:'Skills', title:s=>s.name, sub:s=>s.description, tag:s=>s.category, chips:s=>s.category,
+   facts:s=>[['Category',s.category],['Files',s.files]], use:s=>`/${s.name}`},
+  {id:'commands', label:'Commands', title:c=>'/'+c.name, sub:c=>c.description, tag:()=>'',
+   facts:()=>[], use:c=>`/${c.name}`},
+  {id:'rules', label:'Rules', title:r=>`${r.language} / ${r.file}`, sub:r=>r.title, tag:r=>r.lines+' lines', chips:r=>r.language,
+   facts:r=>[['Language',r.language],['File','~/.claude/rules/ecc/'+r.language+'/'+r.file],['Lines',r.lines]], use:null},
+  {id:'hooks', label:'Hooks', title:h=>h.id||h.script, sub:h=>h.description, tag:h=>h.event, chips:h=>h.event,
+   facts:h=>[['Event',h.event],['Matcher',h.matcher],['Script',h.script]], use:null},
+];
+let data = null, tab = TABS[0], chip = 'All', sel = -1, shown = [];
+
+function setTab(id){
+  tab = TABS.find(t => t.id === id) || TABS[0];
+  chip = 'All'; sel = -1;
+  $('tabs').querySelectorAll('a').forEach(a => a.toggleAttribute('aria-current', a.dataset.id === tab.id));
+  $('tabs').querySelector('[aria-current]')?.scrollIntoView({block:'nearest', inline:'nearest'});
+  $('q').value = '';
+  drawChips(); draw(); showDetail(0);
+}
+function drawChips(){
+  if(!tab.chips){ $('chips').innerHTML = ''; return; }
+  const counts = {};
+  data[tab.id].forEach(x => { const k = tab.chips(x); counts[k] = (counts[k]||0)+1; });
+  const keys = ['All', ...Object.keys(counts).sort((a,b)=>counts[b]-counts[a])];
+  $('chips').innerHTML = keys.map(k => `<button type="button" data-k="${esc(k)}" aria-pressed="${k===chip}">${esc(k)} ${k==='All'?data[tab.id].length:counts[k]}</button>`).join('');
+}
+function draw(){
+  const q = $('q').value.trim().toLowerCase();
+  shown = data[tab.id].filter(x =>
+    (chip === 'All' || tab.chips(x) === chip) &&
+    (!q || (tab.title(x)+' '+tab.sub(x)+' '+(tab.tag(x)||'')).toLowerCase().includes(q)));
+  $('count').textContent = `${shown.length} of ${data[tab.id].length}`;
+  $('list').innerHTML = shown.length ? shown.map((x,i) => `<li role="option" tabindex="0" data-i="${i}" aria-selected="${i===sel}"><span class="t">${esc(tab.tag(x))}</span><div class="n">${esc(tab.title(x))}</div><div class="d">${esc(tab.sub(x))}</div></li>`).join('')
+    : '<li class="empty">Nothing matches.</li>';
+}
+function showDetail(i){
+  sel = i;
+  $('list').querySelectorAll('li[data-i]').forEach(li => li.setAttribute('aria-selected', +li.dataset.i === i));
+  const x = shown[i];
+  if(!x){ $('detail').innerHTML = '<p class="empty">Pick an item to see its details.</p>'; return; }
+  const use = tab.use ? tab.use(x) : '';
+  $('detail').innerHTML = `<h2>${esc(tab.title(x))}</h2><p>${esc(tab.sub(x))}</p>`
+    + (use ? `<div class="use"><code>${esc(use)}</code><button type="button" id="copy">Copy</button></div>` : '')
+    + (tab.facts(x).length ? `<dl>${tab.facts(x).map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : '')
+    + (x.body ? `<pre>${esc(x.body)}${x.body.length>=1200?'\n…':''}</pre>` : '');
+  $('detail').scrollTop = 0;
+}
+
+$('q').addEventListener('input', () => { sel = -1; draw(); showDetail(0); });
+$('chips').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; chip = b.dataset.k; drawChips(); draw(); showDetail(0); });
+$('list').addEventListener('click', e => { const li = e.target.closest('li[data-i]'); if(li) showDetail(+li.dataset.i); });
+$('list').addEventListener('keydown', e => {
+  const li = e.target.closest('li[data-i]'); if(!li) return;
+  const i = +li.dataset.i, next = e.key==='ArrowDown'? i+1 : e.key==='ArrowUp'? i-1 : e.key==='Enter'? i : null;
+  if(next === null || !shown[next]) return;
+  e.preventDefault(); showDetail(next); $('list').querySelector(`li[data-i="${next}"]`).focus();
+});
+$('detail').addEventListener('click', async e => {
+  if(e.target.id !== 'copy') return;
+  try { await navigator.clipboard.writeText(e.target.previousElementSibling.textContent); e.target.textContent = 'Copied'; }
+  catch { e.target.textContent = 'Copy failed'; }
+});
+addEventListener('hashchange', () => setTab(location.hash.slice(1)));
+addEventListener('claude:export', e => e.detail.setRows('#list', shown.map(x => ({Name:tab.title(x), Description:tab.sub(x), Tag:tab.tag(x)||''}))));
+
+fetch('data.json').then(r => { if(!r.ok) throw new Error(r.status); return r.json(); }).then(d => {
+  data = d;
+  $('tabs').innerHTML = TABS.map(t => `<a href="#${t.id}" data-id="${t.id}"><b>${d[t.id].length}</b><span>${t.label}</span></a>`).join('');
+  $('meta').textContent = `ECC ${d.version} installed in ~/.claude · snapshot ${d.generated}`;
+  const env = Object.entries(d.env || {});
+  $('foot').textContent = env.length ? 'Environment: ' + env.map(([k,v]) => `${k}=${v}`).join(' · ') : '';
+  setTab(location.hash.slice(1));
+}).catch(err => { $('meta').textContent = 'Could not load data.json (' + err.message + ').'; });
+}
+</script>
+</body>
+</html>
