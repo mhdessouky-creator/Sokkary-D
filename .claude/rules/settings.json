@@ -1,8 +1,0 @@
-{
-  "model": "sonnet",
-  "env": {
-    "CLAUDE_CODE_EFFORT_LEVEL": "medium",
-    "CLAUDE_AUTOCOMPACT_PCT_OVERRIDE": "50",
-    "CLAUDE_CODE_SUBAGENT_MODEL": "haiku"
-  }
-}
