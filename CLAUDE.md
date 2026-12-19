@@ -3,6 +3,17 @@
 Project-level instructions, loaded from this repo at session start. What loads from the repo
 versus from the cloud computer is mapped in [.claude/README.md](.claude/README.md).
 
+Repository rules (role, workflow generation, memory) are in AGENTS.md:
+
+@AGENTS.md
+
+## Session routine
+
+- Start: the SessionStart hook (`scripts/session_start/session_start.py`) prints the setup status
+  and a summary of `memory/` (AGENTS.md section 1). Open the first reply with one readiness line.
+- End: AGENTS.md section 4, committed with the work. Memory reaches the next session only after
+  the PR is merged to main.
+
 ---
 
 ## Core Philosophy
@@ -91,8 +102,8 @@ Before calling a change done:
 Project checks:
 
 ```bash
-python3 -m pytest scripts/ecc-dashboard -q -p no:cacheprovider --cov=build
-ruff check scripts/ecc-dashboard
+python3 -m pytest scripts/ecc-dashboard scripts/session_start -q -p no:cacheprovider
+ruff check scripts
 ```
 
 ---
@@ -106,8 +117,8 @@ ruff check scripts/ecc-dashboard
   The ECC vault is `memory/ecc/`; save with scope `team` and commit, because the default scope
   `project` is git-ignored and lost with the container.
 - **Package manager**: pnpm, set in `.claude/package-manager.json` (loaded from the repo).
-- **MCP servers**: `.mcp.json` (6): ecc-memory-vault, sequential-thinking, context7, magic,
-  playwright, token-optimizer. `ecc-memory-vault` runs as harness `claude`; check it with
+- **MCP servers**: `.mcp.json` (5): ecc-memory-vault, sequential-thinking, magic, playwright,
+  token-optimizer. Context7 is not here: it comes from the claude.ai account connector. `ecc-memory-vault` runs as harness `claude`; check it with
   `ecc memory doctor`. If Claude Code reports "Executable not found", run
   `chmod 755 /opt/ecc/scripts/memory-mcp.mjs` (git stores it as 644; the setup script sets it).
 
