@@ -141,8 +141,9 @@ addEventListener('hashchange', () => setTab(location.hash.slice(1)));
 addEventListener('claude:export', e => e.detail.setRows('#list', shown.map(x => ({Name:tab.title(x), Description:tab.sub(x), Tag:tab.tag(x)||''}))));
 
 fetch('data.json').then(r => { if(!r.ok) throw new Error(r.status); return r.json(); }).then(d => {
+  for (const t of TABS) if (!Array.isArray(d[t.id])) d[t.id] = [];
   data = d;
-  $('tabs').innerHTML = TABS.map(t => `<a href="#${t.id}" data-id="${t.id}"><b>${d[t.id].length}</b><span>${t.label}</span></a>`).join('');
+  $('tabs').innerHTML = TABS.map(t => `<a href="#${t.id}" data-id="${t.id}"><b>${esc(d[t.id].length)}</b><span>${esc(t.label)}</span></a>`).join('');
   $('meta').textContent = `ECC ${d.version} installed in ~/.claude · snapshot ${d.generated}`;
   const env = Object.entries(d.env || {});
   $('foot').textContent = env.length ? 'Environment: ' + env.map(([k,v]) => `${k}=${v}`).join(' · ') : '';

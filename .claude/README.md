@@ -12,6 +12,8 @@ A cloud session reads two places at start. Keep each file in one of them only.
 
 ## From the cloud computer (written by the environment setup script)
 
+These exist once the setup script has run in a fresh container; check `~/.claude/logs/ecc-setup.log` for `done: ecc=ok`.
+
 | Path | Purpose |
 |---|---|
 | `~/.claude/skills`, `agents`, `commands` | ECC v2.2.3 full profile |
