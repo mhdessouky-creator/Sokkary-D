@@ -1,31 +1,44 @@
 # What Claude Code loads, and from where
 
-A cloud session reads two places at start. Keep each file in one of them only.
+Each cloud session is a new computer. Three sources build it, in this order:
 
-## From the repo (versioned here)
+1. **Environment** (`sokkar-n`, saved on claude.ai): network, `ECC_*` variables, the setup script.
+2. **Setup script** (runs as root before Claude starts): installs ECC into the computer.
+3. **Repo checkout** (read by Claude Code at session start): instructions, settings, MCP, hooks, memory.
 
-| File | Purpose |
-|---|---|
-| `CLAUDE.md`, `AGENTS.md` | Project instructions |
-| `.claude/settings.json` | Model and session env (`model`, `CLAUDE_CODE_*`) |
-| `.mcp.json` | Project MCP servers (approved per session) |
+Rule: a file lives in one place only. Anything that must survive the container is in the repo.
 
-## From the cloud computer (written by the environment setup script)
+Cells marked (env) depend on the environment or its setup script, which live on claude.ai, not in git.
 
-These exist once the setup script has run in a fresh container; check `~/.claude/logs/ecc-setup.log` for `done: ecc=ok`.
+## Feature matrix
 
-| Path | Purpose |
-|---|---|
-| `~/.claude/skills`, `agents`, `commands` | ECC v2.2.3 full profile |
-| `~/.claude/rules/ecc/<language>/` | All rule packs. Not copied into the repo: ECC cannot install without them, so a repo copy would load twice |
-| `~/.claude/scripts/hooks`, hooks in `~/.claude/settings.json` | Hook runtime. The registration embeds the `~/.claude` path, so it cannot live in the repo |
-| `~/.claude/contexts`, `package-manager.json` | Aliases' contexts, pnpm |
-| `/opt/ecc`, `ecc`, `ecc-memory-mcp`, `ecc-tui` | ECC source, CLIs, ecc2 binary; its DB is `~/.claude/ecc2/ecc2.db` via `~/.claude/ecc2.toml` |
-| `Sokkary-D/.ecc/memory/project` | Memory vault; git-ignored, lost with the container |
+| Feature | Comes from | Loaded how | Needs to work | Survives the container? |
+|---|---|---|---|---|
+| Project instructions | `CLAUDE.md` (imports `AGENTS.md`) | Read at start | Nothing | Yes (git) |
+| Model, effort, subagent model | `.claude/settings.json` | Read at start | Nothing | Yes |
+| Memory briefing | `scripts/session_start/session_start.py`, registered in `.claude/settings.json` | SessionStart hook prints setup status, decisions, learnings, open items | `python3` (env image) | Yes |
+| Session memory | `memory/` (decisions, learnings, sessions) | Briefing above; full files on demand | A session log and a merged PR | Only after the PR is merged to main |
+| ECC vault (MCP) | `.mcp.json` `ecc-memory-vault` + `ECC_MEMORY_PROJECT_ROOT=memory/ecc` (env) | MCP server at start | Script steps deps, cli, memory-mcp-exec (env) | `team` scope yes (git); `project` scope no |
+| Skills, agents, commands | Setup script, `~/.claude` | Discovered at start | Script step install | No; reinstalled each container |
+| Rules (all languages) | Setup script, `~/.claude/rules/ecc` | Loaded by path | Script step install | No; reinstalled |
+| ECC hooks (GateGuard, quality, session) | Setup script, `~/.claude/settings.json` | Run on tool events | Script step install; `ECC_HOOK_PROFILE=standard` (env) | No; reinstalled |
+| `ecc` CLI | Setup script, `/opt/ecc` | On `PATH` | Script steps deps, cli | No; reinstalled |
+| Package manager | `.claude/package-manager.json` (pnpm) | Read by ECC hooks and commands | pnpm (env image) | Yes |
+| MCP: sequential-thinking, magic, playwright, token-optimizer | `.mcp.json` | `npx` at start | Network; Chrome for playwright (env image) | Yes (config) |
+| Context7, Notion, Drive, Supabase, browser-use | claude.ai account connectors and plugins | Synced by claude.ai | Account settings | Account-level, not repo |
+| Project checks | `pytest`, `pytest-cov`, `ruff` | Run by hand | env image | n/a |
 
-Environment variables (`ECC_HOOK_PROFILE`, `ECC_*`) are set on the cloud environment, not in either place.
+Not set up on purpose: ecc2 / `ecc-tui` and the ECC Control Pane (alpha, local web UI the owner
+cannot reach), the `ecc@ecc` plugin (cannot ship rules; would duplicate the manual install).
+
+## Checks at the start of a session
+
+The SessionStart briefing shows the setup line. If it is not `ecc=ok`:
+
+```bash
+grep -E "ok:|skip:|FAIL|done:" ~/.claude/logs/ecc-setup.log | tail -14
+```
 
 ## Web UIs
 
-- ECC Control Pane: `node /opt/ecc/scripts/control-pane.js --no-open --read-only --config ~/.claude/ecc2.toml` (local server; lists sessions created with `ecc-tui start`).
 - Catalog dashboard: `python3 -I scripts/ecc-dashboard/build.py`, then serve `scripts/ecc-dashboard/`.

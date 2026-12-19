@@ -3,6 +3,17 @@
 Project-level instructions, loaded from this repo at session start. What loads from the repo
 versus from the cloud computer is mapped in [.claude/README.md](.claude/README.md).
 
+Repository rules (role, workflow generation, memory) are in AGENTS.md:
+
+@AGENTS.md
+
+## Session routine
+
+- Start: the SessionStart hook (`scripts/session_start/session_start.py`) prints the setup status
+  and a summary of `memory/` (AGENTS.md section 1). Open the first reply with one readiness line.
+- End: AGENTS.md section 4, committed with the work. Memory reaches the next session only after
+  the PR is merged to main.
+
 ---
 
 ## Core Philosophy
@@ -35,7 +46,6 @@ grep -E "ok:|FAIL|done:" ~/.claude/logs/ecc-setup.log | tail -12
 | Rules | `~/.claude/rules/ecc/<language>/` | All languages; not duplicated in this repo |
 | Hooks | `~/.claude/scripts/hooks`, registered in `~/.claude/settings.json` | GateGuard, quality, session hooks |
 | `ecc`, `ecc-memory-mcp` | `/opt/ecc` (npm global) | ECC CLI, memory vault MCP |
-| `ecc-tui` | `/usr/local/bin` | ECC2 control plane; state in `~/.claude/ecc2/ecc2.db` (set by `~/.claude/ecc2.toml`) |
 
 `ECC_*` settings are environment variables on the cloud environment, not files.
 
@@ -62,7 +72,7 @@ Detailed guidelines are in `~/.claude/rules/ecc/common/` (language packs beside 
 
 ## Available Agents
 
-Located in `~/.claude/agents/` (72 installed; the main ones):
+Located in `~/.claude/agents/` (68 installed from the pinned ECC commit; the main ones):
 
 | Agent | Purpose |
 |-------|---------|
@@ -92,8 +102,8 @@ Before calling a change done:
 Project checks:
 
 ```bash
-python3 -m pytest scripts/ecc-dashboard -q -p no:cacheprovider --cov=build
-ruff check scripts/ecc-dashboard
+python3 -m pytest scripts/ecc-dashboard scripts/session_start -q -p no:cacheprovider
+ruff check scripts
 ```
 
 ---
@@ -103,13 +113,12 @@ ruff check scripts/ecc-dashboard
 - **ECC dashboard** (catalog of installed agents, skills, commands, rules, hooks):
   `python3 -I scripts/ecc-dashboard/build.py` writes `scripts/ecc-dashboard/data.json`
   (git-ignored) for `index.html`.
-- **ECC Control Pane** (ECC2 sessions, work items, knowledge):
-  `node /opt/ecc/scripts/control-pane.js --no-open --read-only --config ~/.claude/ecc2.toml`.
-  Local server; shows sessions created with `ecc-tui start --agent claude --worktree --task "..."`.
-  Keep the DB in `~/.claude/ecc2/`: with the default `~/.claude/ecc2.db`, ecc2 syncs
-  `~/.claude/metrics` (Claude Code session IDs) and `ecc-tui sessions` fails with a FOREIGN KEY error.
-- **MCP servers**: `.mcp.json` (6): ecc-memory-vault, sequential-thinking, context7, magic,
-  playwright, token-optimizer. `ecc-memory-vault` runs as harness `claude`; check it with
+- **Memory** (survives the container only through git): `memory/` (see `memory/README.md`).
+  The ECC vault is `memory/ecc/`; save with scope `team` and commit, because the default scope
+  `project` is git-ignored and lost with the container.
+- **Package manager**: pnpm, set in `.claude/package-manager.json` (loaded from the repo).
+- **MCP servers**: `.mcp.json` (5): ecc-memory-vault, sequential-thinking, magic, playwright,
+  token-optimizer. Context7 is not here: it comes from the claude.ai account connector. `ecc-memory-vault` runs as harness `claude`; check it with
   `ecc memory doctor`. If Claude Code reports "Executable not found", run
   `chmod 755 /opt/ecc/scripts/memory-mcp.mjs` (git stores it as 644; the setup script sets it).
 
