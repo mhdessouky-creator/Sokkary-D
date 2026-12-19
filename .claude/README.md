@@ -20,12 +20,12 @@ These exist once the setup script has run in a fresh container; check `~/.claude
 | `~/.claude/rules/ecc/<language>/` | All rule packs. Not copied into the repo: ECC cannot install without them, so a repo copy would load twice |
 | `~/.claude/scripts/hooks`, hooks in `~/.claude/settings.json` | Hook runtime. The registration embeds the `~/.claude` path, so it cannot live in the repo |
 | `~/.claude/contexts`, `package-manager.json` | Aliases' contexts, pnpm |
-| `/opt/ecc`, `ecc`, `ecc-memory-mcp`, `ecc-tui` | ECC source, CLIs, ecc2 binary and `~/.claude/ecc2.db` |
+| `/opt/ecc`, `ecc`, `ecc-memory-mcp`, `ecc-tui` | ECC source, CLIs, ecc2 binary; its DB is `~/.claude/ecc2/ecc2.db` via `~/.claude/ecc2.toml` |
 | `Sokkary-D/.ecc/memory/project` | Memory vault; git-ignored, lost with the container |
 
 Environment variables (`ECC_HOOK_PROFILE`, `ECC_*`) are set on the cloud environment, not in either place.
 
 ## Web UIs
 
-- ECC Control Pane: `node /opt/ecc/scripts/control-pane.js --no-open --read-only` (local server; empty until `ecc-tui start` creates sessions).
+- ECC Control Pane: `node /opt/ecc/scripts/control-pane.js --no-open --read-only --config ~/.claude/ecc2.toml` (local server; lists sessions created with `ecc-tui start`).
 - Catalog dashboard: `python3 -I scripts/ecc-dashboard/build.py`, then serve `scripts/ecc-dashboard/`.

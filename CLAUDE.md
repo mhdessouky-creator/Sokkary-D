@@ -35,7 +35,7 @@ grep -E "ok:|FAIL|done:" ~/.claude/logs/ecc-setup.log | tail -12
 | Rules | `~/.claude/rules/ecc/<language>/` | All languages; not duplicated in this repo |
 | Hooks | `~/.claude/scripts/hooks`, registered in `~/.claude/settings.json` | GateGuard, quality, session hooks |
 | `ecc`, `ecc-memory-mcp` | `/opt/ecc` (npm global) | ECC CLI, memory vault MCP |
-| `ecc-tui` | `/usr/local/bin` | ECC2 control plane; state in `~/.claude/ecc2.db` |
+| `ecc-tui` | `/usr/local/bin` | ECC2 control plane; state in `~/.claude/ecc2/ecc2.db` (set by `~/.claude/ecc2.toml`) |
 
 `ECC_*` settings are environment variables on the cloud environment, not files.
 
@@ -104,8 +104,10 @@ ruff check scripts/ecc-dashboard
   `python3 -I scripts/ecc-dashboard/build.py` writes `scripts/ecc-dashboard/data.json`
   (git-ignored) for `index.html`.
 - **ECC Control Pane** (ECC2 sessions, work items, knowledge):
-  `node /opt/ecc/scripts/control-pane.js --no-open --read-only`. Local server; empty until
-  `ecc-tui start` creates sessions.
+  `node /opt/ecc/scripts/control-pane.js --no-open --read-only --config ~/.claude/ecc2.toml`.
+  Local server; shows sessions created with `ecc-tui start --agent claude --worktree --task "..."`.
+  Keep the DB in `~/.claude/ecc2/`: with the default `~/.claude/ecc2.db`, ecc2 syncs
+  `~/.claude/metrics` (Claude Code session IDs) and `ecc-tui sessions` fails with a FOREIGN KEY error.
 - **MCP servers**: `.mcp.json`. Entries with placeholders (`ito-compute`, `browser-use`,
   `devfleet`, `mnemosyne-os`, `longhand`) fail until configured.
 
