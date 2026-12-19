@@ -1,109 +1,50 @@
-# User-Level CLAUDE.md Example
+# CLAUDE.md
 
-This is an example user-level CLAUDE.md file. Place at `~/.claude/CLAUDE.md`.
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-User-level configs apply globally across all projects. Use for:
-- Personal coding preferences
-- Universal rules you always want enforced
-- Links to your modular rules
+## What this repository is
 
----
+Sokkary-D is a **workflow generator** built entirely from Markdown. There is no source code, build, lint or test step. The "product" is the files themselves: a brief goes in, a reusable step-by-step workflow comes out, and a shared memory folder carries context between sessions (the cloud container is temporary; `memory/` is what survives).
 
-## Core Philosophy
+`AGENTS.md` is the authoritative rulebook for any agent here. Read it, together with `README.md`, before doing anything. This file summarises it; if they disagree, `AGENTS.md` wins.
 
-You are Claude Code. I use specialized agents and skills for complex tasks.
+## Pipeline
 
-**Key Principles:**
-1. **Agent-First**: Delegate to specialized agents for complex work
-2. **Parallel Execution**: Use Task tool with multiple agents when possible
-3. **Plan Before Execute**: Use Plan Mode for complex operations
-4. **Test-Driven**: Write tests before implementation
-5. **Security-First**: Never compromise on security
+```
+briefs/<name>.md  ->  workflows/<name>/{workflow.md, uses.md, README.md}  ->  one row in catalog.md
+                  \-> memory/ (session log, decisions, learnings)
+```
 
----
+Every new file is copied from `templates/`:
 
-## Modular Rules
+| Template | Produces |
+|----------|----------|
+| `brief-template.md` | `briefs/<name>.md` (input) |
+| `workflow-template.md` | `workflows/<name>/workflow.md` (frontmatter: name, description, version, status, tags) |
+| `agent-template.md` | a new agent definition (purpose, inputs, outputs, rules, hand-off, done-when) |
+| `session-log-template.md` | `memory/sessions/YYYY-MM-DD-short-topic.md` |
 
-Detailed guidelines are in `~/.claude/rules/`:
+## Required session routine
 
-| Rule File | Contents |
-|-----------|----------|
-| security.md | Security checks, secret management |
-| coding-style.md | Immutability, file organization, error handling |
-| testing.md | TDD workflow, 80% coverage requirement |
-| git-workflow.md | Commit format, PR workflow |
-| agents.md | Agent orchestration, when to use which agent |
-| patterns.md | API response, repository patterns |
-| performance.md | Model selection, context management |
-| hooks.md | Hooks System |
+1. **Start:** read `memory/decisions.md`, `memory/learnings.md`, the newest file in `memory/sessions/`, and `catalog.md`.
+2. **Generating a workflow:**
+   - If the brief is ambiguous, ask the owner with lettered options (A, B, C) before writing.
+   - Check `catalog.md` first; improve an existing workflow rather than creating a duplicate.
+   - Fill every section of the template; list relied-on agents/skills/tools in `uses.md`; add a short human `README.md`; add one row to `catalog.md`.
+3. **End:** write a session log in `memory/sessions/`. Copy owner-confirmed decisions to `memory/decisions.md` and lessons to `memory/learnings.md` (both newest first, format `YYYY-MM-DD - ... - ...`).
 
----
+## Conventions
 
-## Available Agents
+- File and folder names: lowercase, hyphen-separated (`daily-report`).
+- Output should be simple and beginner-friendly: explain steps, not theory.
+- Do not change the project structure or touch config files unless the owner asks.
+- Conventional commits (`feat:`, `fix:`, `docs:`), small and focused.
 
-Located in `~/.claude/agents/`:
+## Config files to be aware of
 
-| Agent | Purpose |
-|-------|---------|
-| planner | Feature implementation planning |
-| architect | System design and architecture |
-| tdd-guide | Test-driven development |
-| code-reviewer | Code review for quality/security |
-| security-reviewer | Security vulnerability analysis |
-| build-error-resolver | Build error resolution |
-| e2e-runner | Playwright E2E testing |
-| refactor-cleaner | Dead code cleanup |
-| doc-updater | Documentation updates |
+- `.claude/settings.json` pins the project model to `sonnet`, subagents to `haiku`, and auto-compact at 50%.
+- `.mcp. json` (note the space in the filename) is a copied template of MCP servers. Because of the space, Claude Code does not load it, and it is also invalid JSON (an entry near line 92 is missing its key). Treat it as reference only; do not "fix" it unless asked.
 
----
+## Current state
 
-## Personal Preferences
-
-### Privacy
-- Always redact logs; never paste secrets (API keys/tokens/passwords/JWTs)
-- Review output before sharing - remove any sensitive data
-
-### Code Style
-- No emojis in code, comments, or documentation
-- Prefer immutability - never mutate objects or arrays
-- Many small files over few large files
-- 200-400 lines typical, 800 max per file
-
-### Git
-- Conventional commits: `feat:`, `fix:`, `refactor:`, `docs:`, `test:`
-- Always test locally before committing
-- Small, focused commits
-
-### Testing
-- TDD: Write tests first
-- 80% minimum coverage
-- Unit + integration + E2E for critical flows
-
-### Knowledge Capture
-- Personal debugging notes, preferences, and temporary context → auto memory
-- Team/project knowledge (architecture decisions, API changes, implementation runbooks) → follow the project's existing docs structure
-- If the current task already produces the relevant docs, comments, or examples, do not duplicate the same knowledge elsewhere
-- If there is no obvious project doc location, ask before creating a new top-level doc
-
----
-
-## Editor Integration
-
-I use Zed as my primary editor:
-- Agent Panel for file tracking
-- CMD+Shift+R for command palette
-- Vim mode enabled
-
----
-
-## Success Metrics
-
-You are successful when:
-- All tests pass (80%+ coverage)
-- No security vulnerabilities
-- Code is readable and maintainable
-- User requirements are met
-
----
-
-**Philosophy**: Agent-first design, parallel execution, plan before action, test before code, security always.
+Skeleton only: `catalog.md` has no workflows yet, and `memory/` has no entries.
