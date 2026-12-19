@@ -1,11 +1,7 @@
-# User-Level CLAUDE.md Example
+# Sokkary-D: Claude Code instructions
 
-This is an example user-level CLAUDE.md file. Place at `~/.claude/CLAUDE.md`.
-
-User-level configs apply globally across all projects. Use for:
-- Personal coding preferences
-- Universal rules you always want enforced
-- Links to your modular rules
+Project-level instructions, loaded from this repo at session start. What loads from the repo
+versus from the cloud computer is mapped in [.claude/README.md](.claude/README.md).
 
 ---
 
@@ -22,9 +18,32 @@ You are Claude Code. I use specialized agents and skills for complex tasks.
 
 ---
 
+## Environment (cloud session)
+
+The environment setup script installs ECC v2.2.3 (pinned commit) into the cloud computer.
+Check it first when something is missing:
+
+```bash
+grep -E "ok:|FAIL|done:" ~/.claude/logs/ecc-setup.log | tail -12
+```
+
+`done: ecc=ok` means all of the following exist:
+
+| Tool | Where | Use |
+|---|---|---|
+| Skills, agents, commands | `~/.claude/` | Full ECC profile |
+| Rules | `~/.claude/rules/ecc/<language>/` | All languages; not duplicated in this repo |
+| Hooks | `~/.claude/scripts/hooks`, registered in `~/.claude/settings.json` | GateGuard, quality, session hooks |
+| `ecc`, `ecc-memory-mcp` | `/opt/ecc` (npm global) | ECC CLI, memory vault MCP |
+| `ecc-tui` | `/usr/local/bin` | ECC2 control plane; state in `~/.claude/ecc2/ecc2.db` (set by `~/.claude/ecc2.toml`) |
+
+`ECC_*` settings are environment variables on the cloud environment, not files.
+
+---
+
 ## Modular Rules
 
-Detailed guidelines are in `~/.claude/rules/`:
+Detailed guidelines are in `~/.claude/rules/ecc/common/` (language packs beside it):
 
 | Rule File | Contents |
 |-----------|----------|
@@ -36,12 +55,14 @@ Detailed guidelines are in `~/.claude/rules/`:
 | patterns.md | API response, repository patterns |
 | performance.md | Model selection, context management |
 | hooks.md | Hooks System |
+| code-review.md | Review checklist and severity levels |
+| development-workflow.md | Research, plan, TDD, review, commit |
 
 ---
 
 ## Available Agents
 
-Located in `~/.claude/agents/`:
+Located in `~/.claude/agents/` (72 installed; the main ones):
 
 | Agent | Purpose |
 |-------|---------|
@@ -50,10 +71,47 @@ Located in `~/.claude/agents/`:
 | tdd-guide | Test-driven development |
 | code-reviewer | Code review for quality/security |
 | security-reviewer | Security vulnerability analysis |
+| python-reviewer | Python-specific review |
 | build-error-resolver | Build error resolution |
 | e2e-runner | Playwright E2E testing |
 | refactor-cleaner | Dead code cleanup |
 | doc-updater | Documentation updates |
+
+---
+
+## Verification (use ECC tools, not ad-hoc checks)
+
+Before calling a change done:
+
+1. Run the project's tests and lint (below).
+2. Run the matching ECC reviewers in parallel: `code-reviewer` on the diff, plus
+   `security-reviewer` for scripts/config/web, `python-reviewer` for Python.
+3. Run the harness audit: `node /opt/ecc/scripts/harness-audit.js repo --format text`.
+4. Fix CRITICAL and HIGH findings; report what was deliberately not fixed and why.
+
+Project checks:
+
+```bash
+python3 -m pytest scripts/ecc-dashboard -q -p no:cacheprovider --cov=build
+ruff check scripts/ecc-dashboard
+```
+
+---
+
+## Project Tools
+
+- **ECC dashboard** (catalog of installed agents, skills, commands, rules, hooks):
+  `python3 -I scripts/ecc-dashboard/build.py` writes `scripts/ecc-dashboard/data.json`
+  (git-ignored) for `index.html`.
+- **ECC Control Pane** (ECC2 sessions, work items, knowledge):
+  `node /opt/ecc/scripts/control-pane.js --no-open --read-only --config ~/.claude/ecc2.toml`.
+  Local server; shows sessions created with `ecc-tui start --agent claude --worktree --task "..."`.
+  Keep the DB in `~/.claude/ecc2/`: with the default `~/.claude/ecc2.db`, ecc2 syncs
+  `~/.claude/metrics` (Claude Code session IDs) and `ecc-tui sessions` fails with a FOREIGN KEY error.
+- **MCP servers**: `.mcp.json` (6): ecc-memory-vault, sequential-thinking, context7, magic,
+  playwright, token-optimizer. `ecc-memory-vault` runs as harness `claude`; check it with
+  `ecc memory doctor`. If Claude Code reports "Executable not found", run
+  `chmod 755 /opt/ecc/scripts/memory-mcp.mjs` (git stores it as 644; the setup script sets it).
 
 ---
 
