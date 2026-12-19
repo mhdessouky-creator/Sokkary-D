@@ -108,8 +108,9 @@ ruff check scripts/ecc-dashboard
   Local server; shows sessions created with `ecc-tui start --agent claude --worktree --task "..."`.
   Keep the DB in `~/.claude/ecc2/`: with the default `~/.claude/ecc2.db`, ecc2 syncs
   `~/.claude/metrics` (Claude Code session IDs) and `ecc-tui sessions` fails with a FOREIGN KEY error.
-- **MCP servers**: `.mcp.json`. Entries with placeholders (`ito-compute`, `browser-use`,
-  `devfleet`, `mnemosyne-os`, `longhand`) fail until configured.
+- **MCP servers**: `.mcp.json` (11). These fail until configured: `ito-compute` (placeholder
+  path), `longhand` (not installed), `evalview` (`pip install evalview`), `railway` (token),
+  `devfleet` (local server on port 18801).
 
 ---
 
