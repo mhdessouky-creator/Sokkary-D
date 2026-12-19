@@ -108,9 +108,10 @@ ruff check scripts/ecc-dashboard
   Local server; shows sessions created with `ecc-tui start --agent claude --worktree --task "..."`.
   Keep the DB in `~/.claude/ecc2/`: with the default `~/.claude/ecc2.db`, ecc2 syncs
   `~/.claude/metrics` (Claude Code session IDs) and `ecc-tui sessions` fails with a FOREIGN KEY error.
-- **MCP servers**: `.mcp.json` (11). These fail until configured: `ito-compute` (placeholder
-  path), `longhand` (not installed), `evalview` (`pip install evalview`), `railway` (token),
-  `devfleet` (local server on port 18801).
+- **MCP servers**: `.mcp.json` (6): ecc-memory-vault, sequential-thinking, context7, magic,
+  playwright, token-optimizer. `ecc-memory-vault` runs as harness `claude`; check it with
+  `ecc memory doctor`. If Claude Code reports "Executable not found", run
+  `chmod 755 /opt/ecc/scripts/memory-mcp.mjs` (git stores it as 644; the setup script sets it).
 
 ---
 
