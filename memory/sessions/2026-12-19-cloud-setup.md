@@ -28,5 +28,4 @@ repo settings, MCP servers and memory loaded at start, without manual steps.
 ## Still open
 
 - First fresh session: confirm the briefing shows `Setup: ecc=ok` and that ecc-memory-vault connects.
-- Merge PR #6 (setup, memory hook) so this memory reaches the next session.
 - Start the real work: first brief in `briefs/`, generate its workflow.
