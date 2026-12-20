@@ -7,31 +7,17 @@
       },
       "description": "Opt-in local ECC Memory Vault shared by Claude, Codex, Hermes, Cursor, OpenCode, and other MCP clients. ECC_MEMORY_HARNESS is this server's lowercase identity (claude); callers cannot override it. Normal search recall is active project+team memory. To permit explicitly requested user scope, the operator may also set ECC_MEMORY_ALLOW_USER_SCOPE=1. Writes are create-only and always unreviewed. Install ECC globally or make its bin available on PATH. Not enabled by default."
     },
-    "sequential-thinking": {
-      "command": "npx",
-      "args": ["-y", "@modelcontextprotocol/server-sequential-thinking"],
-      "description": "Chain-of-thought reasoning"
-    },
-    "magic": {
-      "command": "npx",
-      "args": ["-y", "@magicuidesign/mcp@latest"],
-      "description": "Magic UI components"
-    },
     "playwright": {
       "command": "npx",
-      "args": ["-y", "@playwright/mcp", "--browser", "chrome"],
-      "description": "Browser automation and testing via Playwright"
-    },
-    "token-optimizer": {
-      "command": "npx",
-      "args": ["-y", "token-optimizer-mcp"],
-      "description": "Token optimization for 95%+ context reduction via content deduplication and compression"
+      "args": ["-y", "@playwright/mcp@0.0.88", "--browser", "chrome"],
+      "description": "Browser automation and testing via Playwright (Microsoft). Pinned: update the version deliberately after review."
     }
   },
   "_comments": {
     "usage": "Project MCP servers, loaded from the repo checkout at session start",
     "env_vars": "Secrets go in the cloud environment, never in this file",
-    "disabling": "Use ECC_DISABLED_MCPS=github,context7,... to disable bundled ECC MCPs during install/sync, or use disabledMcpServers in project config for per-project overrides",
+    "pinning": "Every npx package has an exact version; review a new version before changing it (ECC skill mcp-dependency-review)",
+    "account_level": "Context7, Notion, Drive, Supabase, composio (web search and fetch) and browser-use come from the claude.ai account, not this file",
     "context_warning": "Keep under 10 MCPs enabled to preserve context window"
   }
 }

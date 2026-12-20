@@ -2,6 +2,7 @@
 
 Newest first. Format: `YYYY-MM-DD - decision - reason`
 
+- 2026-12-20 - Project MCP servers cut to ecc-memory-vault and playwright, playwright pinned to 0.0.88 - sequential-thinking duplicates model thinking, magic is UI components the repo does not use, token-optimizer adds ~65 tools from an unpinned unknown package; web search, docs and GitHub are covered by account connectors and gh
 - 2026-12-20 - Setup script step 3b sets pnpm as the global package manager (~/.claude/package-manager.json) - Claude Code never reads package-manager.json; ECC reads the repo file inside the repo and the global file elsewhere, so both are set
 - 2026-12-20 - ECC settings and hooks are copied to .claude/ecc-snapshot/ as a reference, not registered in .claude/settings.json - the hook commands embed /root/.claude and need the installed hook scripts; registering them in the repo would run them twice or break them outside the cloud
 - 2026-12-20 - .claude/settings.json denies sudo, chmod 777 and ssh - the ECC Tools config audit flagged missing deny rules; rm -rf and > /dev/ stay allowed (GateGuard covers rm, and > /dev/null is needed)

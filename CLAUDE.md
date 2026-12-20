@@ -122,8 +122,9 @@ ruff check scripts
 - **ECC snapshot** (reference copy, not loaded): `.claude/ecc-snapshot/` holds the ECC-written
   `~/.claude/settings.json` (hooks), a readable hook list, and the setup script. Refresh with
   `python3 -I scripts/ecc_snapshot/snapshot.py`; `--check` exits 1 when the live install differs.
-- **MCP servers**: `.mcp.json` (5): ecc-memory-vault, sequential-thinking, magic, playwright,
-  token-optimizer. Context7 is not here: it comes from the claude.ai account connector. `ecc-memory-vault` runs as harness `claude`; check it with
+- **MCP servers**: `.mcp.json` (2): ecc-memory-vault and playwright (pinned `@playwright/mcp@0.0.88`;
+  change the version only after review). Context7, Notion, Drive, Supabase, composio (web search and
+  fetch) and browser-use come from the claude.ai account. `ecc-memory-vault` runs as harness `claude`; check it with
   `ecc memory doctor`. If Claude Code reports "Executable not found", run
   `chmod 755 /opt/ecc/scripts/memory-mcp.mjs` (git stores it as 644; the setup script sets it).
 

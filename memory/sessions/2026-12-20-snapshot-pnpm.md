@@ -17,8 +17,13 @@ settings and hooks in the repo's `.claude` folder.
   `setup-script.sh` (copy of the environment script).
 - `.claude/settings.json`: deny `sudo`, `chmod 777`, `ssh`.
 - `CLAUDE.md`, `.claude/README.md`: package manager in two places, snapshot section, project checks.
+- `.mcp.json`: reviewed with ECC `mcp-dependency-review` (4 unpinned npx servers); kept
+  ecc-memory-vault and playwright, pinned `@playwright/mcp@0.0.88` (Microsoft, the version that
+  ran in this session; `--help` checked).
 
 ## Decisions
+
+- MCP servers: ecc-memory-vault and playwright only; sequential-thinking, magic, token-optimizer removed.
 
 - pnpm set in both places (repo file and global file); Claude Code reads neither, ECC reads both.
 - Snapshot is reference only, not registered as live hooks.

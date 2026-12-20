@@ -28,7 +28,7 @@ Cells marked (env) depend on the environment or its setup script, which live on 
 | Package manager (in the repo) | `.claude/package-manager.json` (pnpm) | Read by ECC hooks and commands, not by Claude Code | pnpm (env image) | Yes |
 | Package manager (outside the repo) | Setup script step 3b, `~/.claude/package-manager.json` | Same; used when the project has no own file | pnpm (env image) | No; rewritten each container |
 | ECC snapshot (reference only) | `.claude/ecc-snapshot/`: `user-settings.json`, `hooks.md`, `setup-script.sh` | Not loaded | `scripts/ecc_snapshot/snapshot.py` to refresh | Yes (git) |
-| MCP: sequential-thinking, magic, playwright, token-optimizer | `.mcp.json` | `npx` at start | Network; Chrome for playwright (env image) | Yes (config) |
+| MCP: playwright (pinned 0.0.88) | `.mcp.json` | `npx` at start | Network; Chrome (env image) | Yes (config) |
 | Context7, Notion, Drive, Supabase, browser-use | claude.ai account connectors and plugins | Synced by claude.ai | Account settings | Account-level, not repo |
 | Project checks | `pytest`, `pytest-cov`, `ruff` | Run by hand | env image | n/a |
 
