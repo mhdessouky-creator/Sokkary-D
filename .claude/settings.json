@@ -316,7 +316,10 @@
         ".claude/commands/feature-development.md",
         ".claude/commands/add-language-rules.md"
       ]
-    },
+    }, "enabledMcpjsonServers": [
+    "pal",
+    "sequential-thinking"
+  ],
     "codex": {
       "configPath": ".codex/config.toml",
       "agentsGuidePath": ".codex/AGENTS.md",
