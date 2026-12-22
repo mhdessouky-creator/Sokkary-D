@@ -13,11 +13,9 @@
       "description": "Browser automation and testing via Playwright (Microsoft). Pinned: update the version deliberately after review."
     }
   },
-  "_comments": {
-    "usage": "Project MCP servers, loaded from the repo checkout at session start",
-    "env_vars": "Secrets go in the cloud environment, never in this file",
-    "pinning": "Every npx package has an exact version; review a new version before changing it (ECC skill mcp-dependency-review)",
-    "account_level": "Context7, Notion, Drive, Supabase, composio (web search and fetch) and browser-use come from the claude.ai account, not this file",
-    "context_warning": "Keep under 10 MCPs enabled to preserve context window"
+  {
+  "serena": {
+    "command": "uvx",
+    "args": ["--from", "git+https://github.com/oraios/serena", "serena", "start-mcp-server"]
   }
 }
