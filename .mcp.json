@@ -12,7 +12,13 @@
       "args": ["-y", "@playwright/mcp@0.0.88", "--browser", "chrome"],
       "description": "Browser automation and testing via Playwright (Microsoft). Pinned: update the version deliberately after review."
     }
+  }, 
+  "memory": { "command": "npx", "args": ["-y", "@modelcontextprotocol/server-memory"] 
   },
+  "sequential-thinking": {
+    "command": "npx",
+    "args": ["-y", "@modelcontextprotocol/server-sequential-thinking"]
+    },
   {
   "serena": {
     "command": "uvx",
